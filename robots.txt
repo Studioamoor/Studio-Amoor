@@ -3,9 +3,11 @@ Allow: /
 
 User-agent: GPTBot
 Allow: /
+
 User-agent: ClaudeBot
 Allow: /
+
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://www.amoor.lk/sitemap.xml
+Sitemap: https://studioamoor.com/sitemap.xml
