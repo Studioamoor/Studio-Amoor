@@ -1,3 +1,4 @@
+Redirect 301 /redirect-test https://studioamoor.com/
 # Place in the document root (Apache / LiteSpeed).
 Options -Indexes
 DirectoryIndex index.html
