@@ -1,7 +1,7 @@
 /* Amoor Assistant: on-site chat (bottom-left). Rule-based, works offline, no API key needed.
    Optional: set window.AMOOR_CONFIG.chatEndpoint to a URL of your own AI proxy (see README). */
 (function(){
-var d=document,C=window.AMOOR_CONFIG||{whatsapp:'94752155033',email:'amooradmin@gmail.com',phone:'',root:'/'};
+var d=document,C=window.AMOOR_CONFIG||{whatsapp:'94752155033',email:'amooradmin@gmail.com',phone:'+94 75 215 5033',root:'/'};
 var ROOT=C.root||'/',KEY='amoorChatV1';
 var PAGES=[
 [
@@ -302,7 +302,7 @@ var DIV={
 };
 function link(l,u){return {l:l,u:ROOT+u}}
 var MAIN=[link('Amoor Studio',DIV.studio.u),link('Amoor Productions',DIV.prod.u),link('Amoor.lk',DIV.lk.u)];
-var CHIPS=['Our services','Book now','Get a quote','Contact details'];
+var CHIPS=['Our services','Wedding services','Birthday services','Get a quote','Book now','Contact details'];
 /* ---------- text helpers ---------- */
 function norm(s){return ' '+s.toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim()+' '}
 function has(n,k){if(k.slice(-1)==='*')return n.indexOf(' '+k.slice(0,-1))>-1;return n.indexOf(' '+k+' ')>-1}
@@ -326,10 +326,10 @@ var INTENTS=[
 {id:'party',kw:['party products','party product','party supplies','candles','candle','balloons','balloon','toppers','topper','headbands','headband','birthday products','accessories'],f:function(){return {t:'Our party products include birthday candles (spark, smoke and fire-spark too), happy birthday balloons and headbands, cake toppers, tags, backdrops, party supplies and customised birthday accessories.',l:[link('Browse party products','amoor-lk/party-products/')],c:['Book now','Get a quote']}}},
 {id:'book',kw:['book','booking','reserve','reservation','hire','availability','available','schedule','appointment','order','enquiry','inquiry','enquire','inquire','book now'],f:function(){return startBooking()}},
 {id:'price',kw:['price','prices','pricing','cost','costs','how much','quote','quotation','rate','rates','package','packages','budget','charge','fee','fees','expensive','cheap','affordable','get a quote'],f:function(){return {t:'Pricing depends on the service, date, venue and how much coverage or styling you need, so we quote each project individually. Share your date and a few details and we reply with availability and a quote.',c:['Book now','Contact details'],l:[link('Booking page','book-now/')]}}},
-{id:'contact',kw:['contact','contacts','phone','call','number','email','mail','whatsapp','reach','talk to','speak to','human','person','team','staff','someone','contact details'],f:function(){return {t:'You can reach Amoor on WhatsApp, by email at '+C.email+(C.phone&&C.phone.indexOf('X')<0?', or by phone on '+C.phone:'')+'. Tell me what you need and I will pass the details along.',l:[W('Open WhatsApp','Hello Amoor, I would like to know more.'),{l:'Send an email',u:'mailto:'+C.email,abs:1},link('Contact page','contact/')],c:['Book now']}}},
+{id:'contact',kw:['contact','contacts','phone','call','number','email','mail','whatsapp','reach','talk to','speak to','human','person','team','staff','someone','contact details'],f:function(){return {t:'You can reach Amoor on WhatsApp, by email at '+C.email+(C.phone&&C.phone.indexOf('X')<0?', or by phone on '+C.phone:'')+'. Tell me what you need and I can prepare an enquiry for you to send.',l:[W('Open WhatsApp','Hello Amoor, I would like to know more.'),{l:'Send an email',u:'mailto:'+C.email,abs:1},link('Contact page','contact/')],c:['Book now']}}},
 {id:'where',kw:['where','location','located','address','city','colombo','kandy','galle','outside','island','country','travel','sri lanka','areas','area','venue'],f:function(){return {t:'Amoor is a Sri Lankan creative house and we work across Sri Lanka. Tell us your venue and date and we will confirm we can cover it.',c:['Book now','Contact details']}}},
 {id:'portfolio',kw:['portfolio','work','works','samples','sample','examples','example','gallery','previous','past work','see your work','show me'],f:function(){return {t:'You can browse our latest photography, films, productions and decorations in the portfolio.',l:[link('Open portfolio','portfolio/')],c:['Our services','Book now']}}},
-{id:'about',kw:['about','about you','about amoor','who is amoor','story','experience','years','team behind','company'],f:function(){return {t:'Amoor is a Sri Lankan creative house that brings photography, film production, event styling and celebration essentials together, with 10+ years of experience, 500+ projects and 300+ happy clients. One team means one vision.',l:[link('About Amoor','about/')],c:['Our services','Book now']}}},
+{id:'about',kw:['about','about you','about amoor','who is amoor','story','experience','years','team behind','company'],f:function(){return {t:'Amoor is a Sri Lankan creative house that brings photography, film production, event styling and celebration essentials together, bringing these creative services together. Visit our About page to learn more.',l:[link('About Amoor','about/')],c:['Our services','Book now']}}},
 {id:'time',kw:['how long','turnaround','delivery','deliver','delivered','when will','editing time','ready','rush','urgent','last minute'],f:function(){return {t:'Timelines depend on the service and how busy the calendar is. Send your event date and what you need, and the team will confirm availability and delivery time with your quote.',c:['Book now','Contact details']}}},
 {id:'reset',kw:['start over','restart','reset','clear chat'],f:function(){reset();return {skip:1}}}
 ];
@@ -379,33 +379,206 @@ function flow(raw){
  var n=norm(raw);
  if(/^ (cancel|stop|exit|quit|never mind|nevermind)/.test(n)){st.flow=null;st.data={};save();return {t:'No problem, I have cancelled that. What else can I help with?',c:CHIPS}}
  var D=st.data;
- if(st.flow==='service'){var p=bestPage(n);D.service=p?p[0]:raw.trim().slice(0,80);st.flow='date';save();
+ if(st.flow==='service'){var p=specificPage(n);D.service=p?p[0]:raw.trim().slice(0,80);if(p)remember(p);st.flow='date';save();
   return {t:'Great, '+D.service+'. What is your event date? (A rough date is fine, for example "12 December" or "next March".)'}}
- if(st.flow==='date'){D.date=raw.trim().slice(0,60);st.flow='name';save();return {t:'Thanks. May I have your name?'}}
+ if(st.flow==='date'){D.date=raw.trim().slice(0,60);st.flow='venue';save();return {t:'Where is your event, or where do you need the order delivered? Type skip if not decided.',c:['Skip']}}
+ if(st.flow==='venue'){D.venue=has(n,'skip')?'':raw.trim().slice(0,120);st.flow='name';save();return {t:'Thanks. May I have your name?'}}
  if(st.flow==='name'){D.name=raw.trim().slice(0,60);st.flow='phone';save();return {t:'Nice to meet you, '+D.name.split(' ')[0]+'. What is the best phone or WhatsApp number to reach you on?'}}
  if(st.flow==='phone'){var digits=raw.replace(/\D/g,'');
   if(digits.length<7)return {t:'That does not look like a full phone number. Could you type it again, including the area or country code?'};
   D.phone=raw.trim().slice(0,30);st.flow='notes';save();return {t:'Last one: anything else we should know, such as venue, location or style? Type "skip" if not.',c:['Skip']}}
  if(st.flow==='notes'){D.notes=/^ skip /.test(n)?'':raw.trim().slice(0,300);st.flow=null;save();
-  var msg='Hello Amoor, I would like to book.\nService: '+D.service+'\nEvent date: '+D.date+'\nName: '+D.name+'\nPhone: '+D.phone+(D.notes?'\nDetails: '+D.notes:'');
+  var msg='Hello Amoor, I would like to book.\nService: '+D.service+'\nEvent date: '+D.date+'\nName: '+D.name+'\nPhone: '+D.phone+(D.venue?'\nLocation: '+D.venue:'')+(D.notes?'\nDetails: '+D.notes:'');
   var sub='Booking enquiry: '+D.service;
-  return {t:'Thank you, here is your summary:\n\nService: '+D.service+'\nDate: '+D.date+'\nName: '+D.name+'\nPhone: '+D.phone+(D.notes?'\nDetails: '+D.notes:'')+'\n\nChoose how to send it. Our team replies with availability and a quote.',
+  return {t:'Thank you, here is your summary:\n\nService: '+D.service+'\nDate: '+D.date+'\nName: '+D.name+'\nPhone: '+D.phone+(D.venue?'\nLocation: '+D.venue:'')+(D.notes?'\nDetails: '+D.notes:'')+'\n\nChoose how to send it. Our team replies with availability and a quote.',
    l:[W('Send on WhatsApp',msg),{l:'Send by email',u:'mailto:'+C.email+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(msg),abs:1}],c:['Start over','Our services']}}
  st.flow=null;return null}
 /* ---------- brain ---------- */
+/* ---------- Expanded offline knowledge base ---------- */
+var ALIASES={
+ 'Photo Frames':['picture frame','picture frames','photo frame','framing','framed prints','wall frame'],
+ 'Video Invitations':['video invitation','digital invitation','e invitation','animated invitation','invitation video','save the date video'],
+ 'Wedding Cakes':['wedding cake','bridal cake','tiered cake'],
+ 'Birthday Cakes':['birthday cake','bday cake','kids cake','custom birthday cake'],
+ 'Card Invitations':['invitation card','invitation cards','printed invitation','wedding card','birthday card','invitation printing'],
+ 'Balloon Decorations':['balloon decoration','balloon arch','balloon garland','balloon setup','balloon decor'],
+ 'Birthday Decorations':['birthday decoration','birthday decor','birthday setup','birthday party decoration','bday decor'],
+ 'Custom Theme Decorations':['custom theme','themed decorations','theme decoration','themed party','custom decor'],
+ 'Event Stage Decorations':['stage decoration','stage decor','event stage','stage setup','stage backdrop'],
+ 'Birthday Backdrops':['birthday backdrop','photo backdrop','party backdrop','birthday background'],
+ 'Birthday Cake Toppers':['cake topper','cake toppers','cake name topper'],
+ 'Birthday Candles':['birthday candle','number candle','cake candle'],
+ 'Birthday Tags':['birthday tag','gift tag','name tag','party tag'],
+ 'Customised Birthday Accessories':['birthday accessories','party accessories','birthday sash','birthday crown','birthday badge','personalised accessories'],
+ 'Fire Spark Candles':['fire spark candle','firework candle','fire spark'],
+ 'Happy Birthday Balloons':['birthday balloon','foil balloon','latex balloon','letter balloon','happy birthday balloon'],
+ 'Happy Birthday Headbands':['birthday headband','headband','headbands','birthday hairband'],
+ 'Birthday Party Products':['party products','birthday party products','birthday products','party items'],
+ 'Party Supplies':['party supply','party supplies','party plates','paper cups','party banner','tableware'],
+ 'Smoke Candles':['smoke candle','smoke bomb','colour smoke','colored smoke'],
+ 'Spark Candles':['spark candle','sparkle candle','sparkler candle'],
+ 'Puberty Ceremony Decorations':['puberty decoration','puberty ceremony decor','puberty ceremony decoration','coming of age decoration','big girl party decor'],
+ 'Wedding Decorations':['wedding decoration','wedding decor','wedding styling','poruwa decoration','poruwa','wedding entrance','bridal stage'],
+ 'Cinematography':['cinematography','cinematographer','director of photography','dop'],
+ 'Direction':['creative direction','film direction','director','music video director'],
+ 'Film & Music Video Production':['film production','music video production','video production','full production'],
+ 'Original Music Videos':['original music video','original song video','original music videos'],
+ 'Post-Production':['post production','colour grading','color grading','sound design','postproduction'],
+ 'Video Editing':['video editing','video editor','edit footage','edit video','edit my video'],
+ 'Birthday Event Photography':['birthday photography','birthday photographer','birthday photos','birthday photo shoot','birthday photoshoot','kids party photography'],
+ 'Cinematic Wedding Films':['cinematic wedding film','wedding film','wedding highlight','wedding video','wedding videography','wedding cinematography'],
+ 'Commercial Photography':['commercial photography','product photography','product photos','brand photography','food photography','menu photography','business photography','product shoot'],
+ 'Commercial Videography':['commercial videography','commercial video','promo video','promotional video','brand film','corporate video','advertisement video','social media video'],
+ 'Fashion Photography':['fashion photography','fashion shoot','model shoot','lookbook','model photography','fashion photographer'],
+ 'Music Videos':['music video','music videos','song video','music clip'],
+ 'Puberty Ceremony Photography':['puberty photography','puberty photographer','puberty ceremony photography','puberty photos','coming of age photography','big girl party photography'],
+ 'Real Estate Photography':['real estate photography','property photography','house photos','villa photography','hotel photography','property photos'],
+ 'Reception Photography':['reception photography','reception photographer','reception photos','wedding reception photography','homecoming photography'],
+ 'Short Films':['short film','short films','short movie'],
+ 'Traditional Videography':['traditional videography','full event video','full ceremony video','event videography','event video','traditional video'],
+ 'Wedding Photography':['wedding photography','wedding photographer','wedding photos','wedding photo shoot','wedding photoshoot','bridal photography']
+};
+var DETAILS={
+ 'Photo Frames':'Share the photo, print dimensions, preferred frame colour and quantity. Ask the team to confirm materials, sizes and delivery options.',
+ 'Video Invitations':'Share the event names, date, time, venue, preferred style and any photos or music references. Ask about format, revisions and delivery date.',
+ 'Wedding Cakes':'Share your wedding date, venue, guest count or servings, preferred tiers, flavours, colours and reference design. Confirm dietary requirements with the team.',
+ 'Birthday Cakes':'Share the birthday date, age, theme, servings, flavour and reference design. Ask about any allergens, dietary needs and collection or delivery.',
+ 'Card Invitations':'Share the event wording, quantity, card size, theme and required date. Ask about paper, printing, envelopes and design proofs.',
+ 'Balloon Decorations':'Share your venue, theme, colour palette, installation area and event date. Ask about arch, garland and backdrop options.',
+ 'Birthday Decorations':'Share the age, party theme, colours, venue, guest count and event date. Ask which backdrop, balloon and cake-table elements are included.',
+ 'Custom Theme Decorations':'Send your inspiration photos, preferred colours, venue dimensions, budget and event type so the team can discuss a concept.',
+ 'Event Stage Decorations':'Share the stage dimensions, event type, venue, setup window, colours and branding requirements.',
+ 'Birthday Backdrops':'Share the theme, name, age, dimensions and whether you need installation or just the backdrop.',
+ 'Birthday Cake Toppers':'Share the name, age, theme, colour, cake size and quantity. Confirm material and whether the topper is intended for food contact.',
+ 'Birthday Candles':'Share the age or number, colours, theme, quantity and required date.',
+ 'Birthday Tags':'Share the wording, names, theme, dimensions and quantity.',
+ 'Customised Birthday Accessories':'Tell us which accessories you need, the names, colours, theme, sizes and quantity.',
+ 'Fire Spark Candles':'Ask the team about product availability, venue restrictions and manufacturer safety instructions before ordering.',
+ 'Happy Birthday Balloons':'Share the colours, lettering or numbers, quantity and whether you need inflated or uninflated balloons.',
+ 'Happy Birthday Headbands':'Share the desired design, colours, quantity and date needed.',
+ 'Birthday Party Products':'Share your theme, required items, quantities and event date. We can guide you to the relevant product pages.',
+ 'Party Supplies':'List the cups, plates, banners or tableware you need, the party colours, quantities and date.',
+ 'Smoke Candles':'Ask about available colours and manufacturer safety instructions. Confirm venue permission before ordering.',
+ 'Spark Candles':'Ask about available types, quantities and manufacturer safety instructions. Confirm venue permission before ordering.',
+ 'Puberty Ceremony Decorations':'Share your venue, date, preferred traditional or modern style, colours and ceremonial requirements.',
+ 'Wedding Decorations':'Share your venue, guest count, wedding date, colour palette and requirements for the poruwa, entrance, stage or tables.',
+ 'Cinematography':'Share your concept, shoot dates, location, visual references and intended output. Ask about crew and equipment requirements.',
+ 'Direction':'Share your creative brief, intended audience, script or song, visual references and deadline.',
+ 'Film & Music Video Production':'Share your script or song, project scope, locations, cast requirements, budget and release date.',
+ 'Original Music Videos':'Share the song or demo, concept, artist details, visual references, budget and release date.',
+ 'Post-Production':'Share your footage format, duration, desired grade, sound requirements, delivery format and deadline.',
+ 'Video Editing':'Share footage length, target video duration, reference style, delivery platform, subtitles and deadline.',
+ 'Birthday Event Photography':'Share the date, venue, party duration, age or milestone and any key moments you want photographed.',
+ 'Cinematic Wedding Films':'Share your wedding schedule, venue, preferred film style, coverage hours and desired deliverables.',
+ 'Commercial Photography':'Share your product list, shot count, intended usage, backgrounds, brand guidelines and deadline.',
+ 'Commercial Videography':'Share the campaign brief, audience, desired video lengths, platforms, locations and deadline.',
+ 'Fashion Photography':'Share the collection, number of looks, models, location, references and intended usage.',
+ 'Music Videos':'Share the song, concept, artist details, shoot location, budget and preferred release date.',
+ 'Puberty Ceremony Photography':'Share the date, venue, ceremony schedule, family portraits and any cultural or privacy requirements.',
+ 'Real Estate Photography':'Share the property location, size, number of rooms, desired shoot date and intended listing platform.',
+ 'Reception Photography':'Share the date, hall, reception schedule, guest count and key moments such as speeches and dancing.',
+ 'Short Films':'Share your concept or script, approximate runtime, locations, cast requirements, budget and deadline.',
+ 'Traditional Videography':'Share the ceremony schedule, venue, coverage duration and desired recording and delivery format.',
+ 'Wedding Photography':'Share the wedding date, venue, schedule, coverage hours, portrait preferences and any album or print requirements.'
+};
+var FAQ=[
+ ['payment',['payment method','payment methods','pay','payment','cash','card payment','bank transfer','online payment','installments','instalments','payment plan'], 'The team can confirm accepted payment methods and the payment schedule with your quotation. Please use the official contact channels before transferring money.'],
+ ['deposit',['deposit','advance payment','advance','down payment','booking fee','retainer'],'The team will confirm whether a deposit is required, the amount and payment deadline in your booking terms.'],
+ ['refund',['refund','refunds','money back','refundable','cancellation policy','cancel booking','cancel my booking'],'Please contact the team with your booking reference and event date. Refunds and cancellations depend on the agreed booking terms.'],
+ ['reschedule',['reschedule','postpone','change date','change my date','move booking','date change'],'Send your existing booking details and proposed new date. The team will check availability and any changes to the booking terms.'],
+ ['discount',['discount','discounts','offer code','promo code','special offer','offers','promotion','negotiate'],'Ask the team about current offers or a package that fits your budget. I cannot confirm a discount here.'],
+ ['invoice',['invoice','receipt','quotation pdf','tax invoice','bill'],'Ask the team for a written quotation, invoice or receipt, with your name or business details and booking reference if available.'],
+ ['status',['order status','booking status','track order','tracking','where is my order','is my booking confirmed','confirmation'],'I cannot access live booking or order records. Please contact the team with your reference, name and event or order date.'],
+ ['hours',['opening hours','business hours','working hours','open today','open now','closing time','what time do you open','weekends','sunday','saturday'],'Please contact the team to confirm current opening hours or arrange an appointment. The assistant is available online at any time.'],
+ ['visit',['visit','showroom','office','studio address','physical shop','pickup location','collection point','directions','google maps'],'Please ask the team for the current address, directions and appointment or collection arrangements before visiting.'],
+ ['stock',['stock','in stock','out of stock','stock availability','ready stock','sold out'],'I cannot check live stock. Send the product name, quantity and required date to the team to confirm availability.'],
+ ['bulk',['bulk','wholesale','large order','bulk order','bulk price','minimum order','minimum quantity','moq'],'Share the product, required quantity, design and date. The team can confirm minimum quantities, bulk pricing and availability.'],
+ ['custom',['customise','customize','customised','customized','personalise','personalize','personalised','personalized','custom design','own design','reference image','customization','customisation','my own design'],'Send your reference images, preferred colours, names, sizes and date. The team can confirm what is possible and quote for your design.'],
+ ['shipping',['shipping','courier','deliver','delivery','delivery charge','shipping cost','delivery fee','home delivery','pickup','pick up','collection'],'Share your product or service, destination and required date. The team will confirm delivery or collection options, timing and any charges.'],
+ ['lead',['how far ahead','how early','in advance','advance booking','lead time','notice period','when should i book','when should i order'],'Please enquire as early as you can, especially for weddings and custom projects. The team will confirm the required lead time for your specific service.'],
+ ['urgent',['urgent','rush','last minute','same day','tomorrow','today','asap','express'],'Please contact the team directly with your exact date and requirements. Short-notice work is subject to availability and cannot be guaranteed.'],
+ ['timeline',['how long','turnaround','editing time','when will','ready','delivery time','completion time','how many days','how many weeks'],'Turnaround depends on the project and agreed deliverables. Ask the team to confirm the expected completion date in your quotation.'],
+ ['allergy',['allergy','allergies','allergen','allergens','nut free','gluten free','eggless','vegan','vegetarian','dietary','halal'],'Please tell the cake team about any dietary or allergy requirements before ordering. Do not assume a cake is allergen-free without explicit confirmation.'],
+ ['flavour',['flavour','flavours','flavor','flavors','chocolate','vanilla','red velvet','butter cake','cake filling'],'Tell the cake team your preferred flavours, fillings, design and servings. They will confirm available options and pricing.'],
+ ['size',['size','sizes','dimensions','servings','how many people','how many guests','weight','cake weight','kg','kilos'],'Share the size, dimensions, number of guests or quantity you need so the team can confirm suitable options and pricing.'],
+ ['album',['album','albums','photobook','photo book','prints','printed photos','enlargement'],'Ask which albums, prints and frame options are included in your photography quote, and what sizes or additional items can be arranged.'],
+ ['raw',['raw photos','raw files','raw footage','unedited','original files','all photos','all pictures'],'Raw and unedited file delivery depends on the agreed package. Ask the team to confirm file formats, selection, usage rights and any additional cost before booking.'],
+ ['rights',['copyright','usage rights','ownership','licence','license','commercial rights','music copyright','royalty free'],'Discuss usage rights, licensing and third-party music or imagery with the team before approving the project. These depend on the agreement.'],
+ ['privacy',['privacy','private photos','confidential','permission to post','dont post','do not post','photo permission','consent'],'Tell the team if you have privacy or publication restrictions before the shoot. Ask them to confirm these in the agreement.'],
+ ['revision',['revision','revisions','change design','changes','re edit','reedit','retouch','retouching','proof','proofs'],'Ask how many design or editing revisions are included, how feedback is submitted and whether additional revisions cost extra.'],
+ ['digital',['digital photos','digital copy','digital files','download','online gallery','usb','drive link','file format','resolution','4k','hd','high resolution'],'Ask the team to confirm final file formats, resolution, delivery method and whether these are included in the quotation.'],
+ ['coverage',['coverage hours','hours of coverage','full day','half day','how many hours','overtime','extra hours','number of photographers','second photographer','crew size'],'Share your event schedule and coverage requirements. Ask the team to confirm crew size, included hours and extra-hour charges.'],
+ ['drone',['drone','aerial','aerial photography','drone footage'],'Ask whether drone coverage can be arranged at your venue. It depends on permissions, conditions, availability and the project scope.'],
+ ['travel',['travel','outside colombo','islandwide','island wide','other districts','outstation','transport charge','travel fee','do you come','come to','service area'],'Amoor serves customers across Sri Lanka. Share the exact location and date so the team can confirm coverage and travel costs.'],
+ ['setup',['setup','set up','installation','install','dismantle','cleanup','clean up','teardown','remove decorations'],'For decorations, confirm access times, installation, dismantling and venue restrictions with the team before booking.'],
+ ['rental',['rent','rental','hire decorations','rentals','return items','return decorations'],'Ask the team which items are available for hire or purchase, and confirm return arrangements and any applicable deposits.'],
+ ['weather',['rain','weather','bad weather','outdoor','outdoors','backup plan'],'Discuss weather alternatives, indoor backup options and rescheduling terms with the team before an outdoor event or shoot.'],
+ ['meeting',['meeting','consultation','consult','appointment','discuss my project'],'Contact the team to arrange a discussion. Share your preferred service, date, budget and references so they can prepare.'],
+ ['combo',['combo','bundle','combined package','all in one','both photography and videography','photo and video','photography and videography','full package','complete package'],'Amoor offers photography, videography, decorations, cakes, invitations and party products across its divisions. Ask for a combined quote based on your event and required services.'],
+ ['complaint',['complaint','unhappy','not satisfied','damaged','wrong item','problem with','issue with','customer support'],'Please contact the team with your booking or order details and a description of the issue, so they can review it personally.'],
+ ['safety',['safe','safety','indoor use','fire hazard','sparkler safety'],'For spark, smoke or fire-spark products, ask the team for manufacturer instructions and venue restrictions. Do not use them where prohibited or near flammable materials.'],
+ ['jobs',['job','jobs','vacancy','vacancies','internship','career','careers','hiring','work for you'],'Please contact the team directly about current vacancies, internships or collaboration opportunities. I do not have live recruitment information.'],
+ ['collab',['collaboration','collaborate','partner','partnership','vendor','supplier'],'Send the team your collaboration proposal, portfolio and contact information. They can discuss potential opportunities with you.'],
+ ['social',['instagram','facebook','tiktok','youtube','social media links','social accounts'],'Visit the website contact page for official social channels and ways to reach Amoor.'],
+ ['reviews',['reviews','review','ratings','testimonials','feedback','customer reviews'],'You can explore the portfolio for examples of Amoor’s work, and ask the team for recent client references or official review links.'],
+ ['language',['sinhala','tamil','english','language','speak sinhala','speak tamil'],'You can contact the team and ask to continue in your preferred language. This automated assistant primarily answers in English.'],
+ ['recommend',['recommend','suggest','suggestions','ideas','inspiration','what should i choose','help me choose','which is best'],'Tell me what kind of event or project you are planning, your preferred style and what you need. I can suggest relevant Amoor services.'],
+ ['details',['what is included','whats included','what do i get','what comes with','includes','included','inclusions','requirements','what do you need','what information','what details','more details','tell me more','more info'],'Share the service you are interested in. I can explain what information to prepare and where to get a detailed quotation.']
+];
+var EVENTS=[
+ ['wedding',['wedding','marriage','bridal','engagement','homecoming','reception'],['Wedding Photography','Cinematic Wedding Films','Wedding Decorations','Wedding Cakes','Card Invitations','Video Invitations']],
+ ['birthday',['birthday','bday','birthday party','kids party','first birthday','surprise party'],['Birthday Event Photography','Birthday Decorations','Birthday Cakes','Birthday Party Products','Video Invitations']],
+ ['puberty ceremony',['puberty','coming of age','big girl party','puberty ceremony'],['Puberty Ceremony Photography','Puberty Ceremony Decorations','Traditional Videography','Card Invitations']],
+ ['business or commercial project',['business','corporate','brand','product launch','commercial','advertising','business event'],['Commercial Photography','Commercial Videography','Event Stage Decorations','Video Editing']],
+ ['music or film project',['music','song','film','artist','singer','band'],['Music Videos','Film & Music Video Production','Cinematography','Direction','Post-Production']],
+ ['party or celebration',['party','celebration','anniversary','baby shower','gender reveal','graduation'],['Custom Theme Decorations','Balloon Decorations','Birthday Party Products','Traditional Videography']]
+];
+function getPage(name){return PAGES.find(function(p){return p[0]===name})||null}
+function contextPage(){return getPage(st.lastService)||PAGES.find(function(p){return location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')===(ROOT+p[1]).replace(/\/$/,'')})||null}
+function remember(p){if(p){st.lastService=p[0];save()}return p}
+function suggestions(p){return [link('View '+p[0],p[1]),W('Ask the team','Hello Amoor, I have a question about '+p[0]+'.')]}
+function answerFor(p,t,chips){return {t:t,l:p?suggestions(p):[W('Ask the team','Hello Amoor, I have a question.'),link('Contact page','contact/')],c:chips||(p?['Book '+p[0].toLowerCase(),'Get a quote','Our services']:['Book now','Our services','Contact details'])}}
+function phraseScore(n,words){var max=0;words.forEach(function(k){if(has(n,k)){var count=k.split(' ').length;max=Math.max(max,count*4+k.length/40)}});return max}
+function specificPage(n){var best=null,bs=0;PAGES.forEach(function(p){var name=norm(p[0]).trim();var s=phraseScore(n,[name].concat(ALIASES[p[0]]||[]));if(has(n,name))s+=1;if(s>bs){bs=s;best=p}});return best}
+function findFAQ(n){var best=null,bs=0;FAQ.forEach(function(f){var s=phraseScore(n,f[1]);if(s>bs){bs=s;best=f}});return best}
+function eventFor(n){var best=null,bs=0;EVENTS.forEach(function(e){var s=phraseScore(n,e[1]);if(s>bs){bs=s;best=e}});return best}
+function eventAnswer(e){var ps=e[2].map(getPage).filter(Boolean);return {t:'For your '+e[0]+', here are relevant Amoor services. Select one to explore, or request a combined quote with your date, venue and budget.',l:ps.map(function(p){return link(p[0],p[1])}),c:ps.slice(0,4).map(function(p){return p[0]}).concat(['Get a quote'])}}
+function serviceAnswer(p){remember(p);return answerFor(p,p[0]+' ('+p[2]+')\n\n'+p[3]+'\n\n'+DETAILS[p[0]],['Get a quote','Book '+p[0].toLowerCase(),'What is included?','Our services'])}
+function quoteAnswer(p){return answerFor(p,(p?'For '+p[0]+', pricing depends on your requirements.\n\n'+DETAILS[p[0]]:'Pricing depends on the service, date, venue, scope and any custom requirements. Tell me which service you need.')+'\n\nThe team will confirm the price and availability. I cannot provide a live or fixed price.',p?['Book '+p[0].toLowerCase(),'Contact details','Our services']:['Wedding photography','Birthday decorations','Wedding cakes','Book now'])}
+function faqAnswer(f,p){var t=f[2];if(p){remember(p);if(f[0]==='details')t=p[3]+'\n\n'+DETAILS[p[0]]+'\n\nThe team can confirm exact package inclusions.';else if(['custom','size','bulk','coverage','recommend'].indexOf(f[0])>=0)t+='\n\nFor '+p[0]+': '+DETAILS[p[0]];else t='Regarding '+p[0]+': '+t;}return answerFor(p,t)}
+
 function reply(raw){
- var n=norm(raw);
+ var n=norm(raw),p=specificPage(n),f=findFAQ(n),e=eventFor(n),prev=contextPage();
+ // Global reset must also work during booking.
+ if(/^(start over|restart|reset|clear chat|new chat)$/.test(n.trim())){reset();return {skip:1}}
  if(st.flow){var r=flow(raw);if(r)return r}
- if(has(n,'start over')||has(n,'restart')||has(n,'reset')){reset();return {skip:1}}
+ if(p)remember(p);
+ var price=phraseScore(n,['price','prices','pricing','cost','costs','how much','quote','quotation','rate','rates','package','packages','budget','charge','fees','get a quote']);
+ var booking=phraseScore(n,['book','booking','book now','reserve','reservation','hire','order','place an order','enquire','enquiry','inquiry','availability','available']);
+ // Specific policy questions are handled before generic price and booking words.
+ if(f&&['status','refund','reschedule','deposit','payment','invoice','stock','shipping','lead','urgent','timeline','discount','bulk','rental','meeting','visit','hours','combo'].indexOf(f[0])>=0){
+  if(f[0]==='combo')return faqAnswer(f,null);
+  if(f[0]==='urgent'&&booking&&!p&&!prev)return faqAnswer(f,null);
+  return faqAnswer(f,p||prev);
+ }
+ if(price)return quoteAnswer(p||prev);
+ if(booking){
+  if(p||prev){var chosen=p||prev;st.flow='date';st.data={service:chosen[0]};remember(chosen);save();return {t:'Great, '+chosen[0]+'. What is your event or required date? A rough date is fine.',c:['Not decided','Cancel']}}
+  return startBooking();
+ }
+ if(f&&f[0]==='recommend'&&e)return eventAnswer(e);
+ if(f)return faqAnswer(f,p||prev);
+ if(p)return serviceAnswer(p);
+ if(has(n,'cake')||has(n,'cakes'))return {t:'Amoor.lk offers wedding cakes and birthday cakes. Which are you looking for?',l:[link('Wedding cakes','amoor-lk/wedding-cakes/'),link('Birthday cakes','amoor-lk/birthday-cakes/')],c:['Wedding cakes','Birthday cakes']};
+ if(has(n,'invitation')||has(n,'invitations'))return {t:'Explore printed invitation cards or shareable video invitations.',l:[link('Card invitations','amoor-lk/card-invitations/'),link('Video invitations','amoor-productions/video-invitations/')],c:['Card invitations','Video invitations']};
+ if(e)return eventAnswer(e);
+ // Exact division/category menus should not be mistaken for an individual service.
  var best=null,bs=0;INTENTS.forEach(function(it){var s=score(n,it.kw);if(s>bs){bs=s;best=it}});
- var pg=bestPage(n);
- /* a specific service named beats a broad intent, unless the person clearly wants to book/price */
- if(pg&&best&&best.id==='book'&&bs>=2){st.flow='date';st.data={service:pg[0]};save();return {t:'Great, '+pg[0]+'. What is your event date? (A rough date is fine, for example "12 December".)'}}
- if(pg&&!(best&&best.id==='price'&&bs>=3)){
-    return {t:pg[0]+' ('+pg[2]+'): '+pg[3]+(/[.!?]$/.test(pg[3])?'':'.')+'\n\nWould you like to book it or get a quote?',l:[link('View '+pg[0],pg[1])],c:['Book '+pg[0].toLowerCase(),'Get a quote','Our services']}}
- if(best&&bs>=2)return best.f();
- return null}
-function fallback(){return {t:'I am not sure I understood that one. I can help with our services, booking, quotes and contact details, or you can talk to the team directly.',l:[W('Chat on WhatsApp','Hello Amoor, I have a question.'),link('Contact page','contact/')],c:CHIPS}}
+ if(best&&bs>=2){if(['services','studio','prod','lk','party'].indexOf(best.id)>=0){st.lastService=null;save()}return best.f()}
+ if(/^(yes|sure|okay|ok|yep|yeah|no|not yet)$/.test(n.trim()))return answerFor(prev,'Would you like to explore a service, request a quote or start a booking?');
+ return null;
+}
+function fallback(){return {t:'I can help with photography, videography, film production, decorations, cakes, invitations and party supplies. Try a specific question such as “Wedding photography price”, “Can I customise my cake?” or “Delivery options”. For anything I cannot verify, contact our team.',l:[W('Chat on WhatsApp','Hello Amoor, I have a question.'),link('Contact page','contact/')],c:CHIPS}}
 function endpointReply(raw,cb){
  if(!C.chatEndpoint)return cb(null);
  var hist=st.msgs.slice(-8).map(function(m){return {role:m.r==='u'?'user':'assistant',content:m.t}});
@@ -415,7 +588,6 @@ function endpointReply(raw,cb){
 function send(raw){
  raw=String(raw||'').trim();if(!raw)return;
  push({r:'u',t:raw});
- if(!st.flow&&/^book\s+\S/i.test(raw)){var pgn=bestPage(norm(raw.replace(/^book/i,'')));if(pgn){st.flow='date';st.data={service:pgn[0]};save();return bot({t:'Great, '+pgn[0]+'. What is your event date? (A rough date is fine, for example "12 December".)'})}}
  var r=reply(raw);
  if(r&&r.skip)return;
  if(r===null&&!st.flow&&C.chatEndpoint)return endpointReply(raw,function(x){bot(x||fallback())});
