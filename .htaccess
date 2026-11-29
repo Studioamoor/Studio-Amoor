@@ -1,17 +1,16 @@
+# Place in the document root (Apache / LiteSpeed).
 DirectoryIndex index.html
-
 RewriteEngine On
 
-# Remove index.html at any folder depth
-RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s] [NC]
+# Redirect explicit requests only, never Apache's internal DirectoryIndex lookup.
+RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html(?:[?\s]) [NC]
 RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L,NC]
 
-# Remove .html extensions
-RewriteCond %{THE_REQUEST} \s/+[^?\s]+\.html[?\s] [NC]
+# Clean URLs for standalone HTML files, except error and verification pages.
+RewriteCond %{THE_REQUEST} \s/+[^?\s]+\.html(?:[?\s]) [NC]
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^(?!404\.html$|google[a-z0-9]+\.html$)(.+)\.html$ /$1 [R=301,L,NC]
 
-# Internally load HTML files
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
