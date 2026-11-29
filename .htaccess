@@ -1,19 +1,17 @@
-# Studio Amoor - clean URLs (Apache / LiteSpeed)
 DirectoryIndex index.html
 
 RewriteEngine On
 
-# Redirect explicit index.html requests to the directory URL.
-# THE_REQUEST prevents redirect loops when DirectoryIndex serves index.html.
+# Remove index.html at any folder depth
 RewriteCond %{THE_REQUEST} \s/+[^?\s]*index\.html[?\s] [NC]
 RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L,NC]
 
-# Remove .html from other real HTML pages, except error and verification files.
+# Remove .html extensions
 RewriteCond %{THE_REQUEST} \s/+[^?\s]+\.html[?\s] [NC]
 RewriteCond %{REQUEST_FILENAME} -f
 RewriteRule ^(?!404\.html$|google[a-z0-9]+\.html$)(.+)\.html$ /$1 [R=301,L,NC]
 
-# Serve extensionless HTML URLs internally, without changing the browser URL.
+# Internally load HTML files
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
