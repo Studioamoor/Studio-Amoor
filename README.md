@@ -16,3 +16,10 @@ Works with no server and no API key: it answers from the site's own pages (servi
 Optional real AI: host your own small endpoint that accepts `POST {message, history}` and returns `{"reply": "..."}` (call an LLM API server-side so the key stays secret), then add before the scripts: `<script>window.AMOOR_CONFIG={chatEndpoint:'https://your-endpoint'}</script>`. If it fails or times out the built-in answers are used.
 
 
+
+## GitHub Pages deployment and clean URLs
+- Publish the contents of this folder at the root of your GitHub Pages publishing source. Keep `CNAME`, `.nojekyll`, and every directory's `index.html` file.
+- Internal links and chatbot links use trailing-slash URLs; assets use root-relative paths for the custom domain `studioamoor.com`.
+- An early inline JavaScript script removes an explicitly requested `index.html` from the address bar without a reload, retaining query strings and fragments.
+- Canonical tags and the sitemap use clean URLs. This is not an HTTP 301 redirect: GitHub Pages does not process Apache `.htaccess` or Netlify `_redirects` rules. `_redirects` and `_headers` are retained for other hosting providers.
+- Test after deployment using a private browser window. Do not delete the physical `index.html` files.

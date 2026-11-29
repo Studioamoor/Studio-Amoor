@@ -293,14 +293,14 @@ var PAGES=[
 ]
 ];
 var WA_OK=!/0{7,}/.test(String(C.whatsapp||''))&&String(C.whatsapp).length>=9;
-var WA=function(t){return WA_OK?'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t):ROOT+'contact/index.html'};
+var WA=function(t){return WA_OK?'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t):ROOT+'contact/'};
 function W(l,t){return {l:WA_OK?l:'Contact page',u:WA(t)}}
 var DIV={
  studio:{n:'Amoor Studio',u:'amoor-studio/',t:'Amoor Studio is our photography and videography house: wedding, reception, birthday, puberty ceremony, real estate, fashion and commercial photography, plus cinematic wedding films, traditional videography, short films, music videos and commercial video.'},
  prod:{n:'Amoor Productions',u:'amoor-productions/',t:'Amoor Productions handles music videos and film production: original music videos, cinematography, direction, video editing, post-production, and end-to-end film and music video production.'},
  lk:{n:'Amoor.lk',u:'amoor-lk/',t:'Amoor.lk covers event decorations (wedding, birthday, puberty ceremony, stage, balloon and custom theme) and party products such as candles, balloons, cake toppers, tags, backdrops and party supplies.'}
 };
-function link(l,u){return {l:l,u:ROOT+u+'index.html'}}
+function link(l,u){return {l:l,u:ROOT+u}}
 var MAIN=[link('Amoor Studio',DIV.studio.u),link('Amoor Productions',DIV.prod.u),link('Amoor.lk',DIV.lk.u)];
 var CHIPS=['Our services','Book now','Get a quote','Contact details'];
 /* ---------- text helpers ---------- */
