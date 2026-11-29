@@ -1,7 +1,7 @@
 /* Amoor Assistant: on-site chat (bottom-left). Rule-based, works offline, no API key needed.
    Optional: set window.AMOOR_CONFIG.chatEndpoint to a URL of your own AI proxy (see README). */
 (function(){
-var d=document,C=window.AMOOR_CONFIG||{whatsapp:'94000000000',email:'hello@amoor.lk',phone:'',root:'/'};
+var d=document,C=window.AMOOR_CONFIG||{whatsapp:'94752155033',email:'amooradmin@gmail.com',phone:'',root:'/'};
 var ROOT=C.root||'/',KEY='amoorChatV1';
 var PAGES=[
 [

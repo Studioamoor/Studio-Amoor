@@ -2,9 +2,9 @@
 (function(){
 var s=document.currentScript,C=window.AMOOR_CONFIG=window.AMOOR_CONFIG||{};
 /* EDIT HERE: your real WhatsApp number (country code, digits only), email and phone label */
-C.whatsapp=C.whatsapp||'94000000000';
-C.email=C.email||'hello@amoor.lk';
-C.phone=C.phone||'+94 XX XXX XXXX';
+C.whatsapp=C.whatsapp||'94752155033';
+C.email=C.email||'amooradmin@gmail.com';
+C.phone=C.phone||'+94 75 215 5033';
 C.root=C.root||(s&&s.src?s.src.replace(/assets\/js\/[^?#]*.*$/,''):'/');
 C.waLink=function(t){return 'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t)};
 var d=document,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
