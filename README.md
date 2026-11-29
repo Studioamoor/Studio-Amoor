@@ -1,9 +1,5 @@
 # Amoor website
 
-Static site. Deploy the contents of this folder to the website root (Netlify or Cloudflare Pages read `_headers` and `_redirects` automatically).
-
-## Loading screen
-Shows on every fresh visit (typed URL, search, external link) and on refresh. It is skipped when moving between pages inside the site. Logic: the first inline script in each page `<head>`.
 
 ## Added in this version
 - Mobile menu polish (aligned, cleaner submenus)
@@ -19,5 +15,4 @@ Works with no server and no API key: it answers from the site's own pages (servi
 
 Optional real AI: host your own small endpoint that accepts `POST {message, history}` and returns `{"reply": "..."}` (call an LLM API server-side so the key stays secret), then add before the scripts: `<script>window.AMOOR_CONFIG={chatEndpoint:'https://your-endpoint'}</script>`. If it fails or times out the built-in answers are used.
 
-## Motion
-Respects "reduce motion" settings: animations switch off automatically for visitors who ask for that.
+
