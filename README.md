@@ -13,8 +13,6 @@ Shows on every fresh visit (typed URL, search, external link) and on refresh. It
 - Smooth scroll animations and counters (`assets/js/motion.js`, styles at the end of `assets/css/style.css`)
 - Site files: `site.webmanifest`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `_headers`, `_redirects`, `robots.txt`, `llms.txt`
 
-## Before launch: set your real contact details
-Open `assets/js/widgets.js` and edit the three lines under "EDIT HERE" (WhatsApp number in international format without +, email, phone label). The chat and the WhatsApp button both use them. The enquiry forms use `data-wa` and `data-mail` on each page's form; those still hold the placeholder `94000000000` and need the same number.
 
 ## Chat assistant
 Works with no server and no API key: it answers from the site's own pages (services, booking, quotes, contact), runs a guided booking flow (service, date, name, phone, notes) and hands the summary to WhatsApp or email. To change answers, edit the INTENTS list and DIV text in `assistant.js`.
