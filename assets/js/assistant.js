@@ -4,6 +4,11 @@
 var d=document,C=window.AMOOR_CONFIG||{whatsapp:'94752155033',email:'amooradmin@gmail.com',phone:'+94 75 215 5033',root:'/'};
 var ROOT=C.root||'/',KEY='amoorChatV1';
 var PAGES=[
+["Pre Shoots", "amoor-studio/pre-shoots/", "Amoor Studio", "Pre-wedding and couple photography sessions designed around your story, preferred location and personal style.", "pre shoot pre shoots pre shoot photography pre wedding shoot pre wedding photography couple photoshoot engagement shoot"],
+["Surprise", "amoor-lk/surprise/", "Amoor.lk", "Personalised surprise celebration enquiries for birthdays, anniversaries and memorable occasions.", "surprise surprise party birthday surprise anniversary surprise surprise celebration surprise setup"],
+["Mickey Mouse Cartoon", "amoor-lk/mickey-mouse-cartoon/", "Amoor.lk", "Mickey Mouse themed celebration and character entertainment enquiries for children’s parties and special events.", "mickey mouse cartoon mickey mouse mickey cartoon character mascot character entertainment"],
+["Projector and Screen Rentals", "amoor-lk/projector-and-screen-rentals/", "Amoor.lk", "Projector and screen rental enquiries for presentations, celebrations, screenings and special events.", "projector and screen rentals projector rental projector hire screen rental projector screen projector projection screen screen hire"],
+
 [
 "Photo Frames",
 "amoor-studio/photo-frames/",
@@ -320,9 +325,9 @@ var INTENTS=[
 {id:'bye',kw:['bye','goodbye','see you','cya'],f:function(){return {t:'Thanks for stopping by. We would love to be part of your event.',c:['Book now']}}},
 {id:'bot',kw:['who are you','are you a bot','are you human','are you real','your name','robot','ai'],f:function(){return {t:'I am the Amoor website assistant, an automated helper. I can answer common questions and collect your booking details. For a firm quote, our team replies personally on WhatsApp or email.',l:[W('Chat with our team on WhatsApp','Hello Amoor, I would like to speak to someone from the team.')],c:['Book now','Our services']}}},
 {id:'services',kw:['services','service','what do you do','what do you offer','offer','offerings','everything','catalog','catalogue','menu','products'],f:function(){return {t:'Amoor has three divisions:\n\n1. Amoor Studio: photography and videography\n2. Amoor Productions: music videos and film production\n3. Amoor.lk: event decorations and party products\n\nWhich one would you like to explore?',l:MAIN,c:['Photography','Videography','Decorations','Party products']}}},
-{id:'studio',kw:['studio','photography','photographer','photos','photo','photoshoot','videography','videographer','video','videos','film','films','cinematic'],f:function(){return {t:DIV.studio.t,l:[link('Amoor Studio',DIV.studio.u),link('Wedding Photography','amoor-studio/wedding-photography/'),link('Cinematic Wedding Films','amoor-studio/cinematic-wedding-films/')],c:['Book now','Get a quote']}}},
+{id:'studio',kw:['studio','photography','photographer','photos','photo','photoshoot','videography','videographer','video','videos','film','films','cinematic'],f:function(){return {t:DIV.studio.t,l:[link('Amoor Studio',DIV.studio.u),link('Wedding Photography','amoor-studio/wedding-photography/'),link('Cinematic Wedding Films','amoor-studio/cinematic-wedding-films/'),link('Pre Shoots','amoor-studio/pre-shoots/')],c:['Book now','Get a quote']}}},
 {id:'prod',kw:['productions','production','music video','music videos','cinematography','direction','director','editing','post production','short film','short films'],f:function(){return {t:DIV.prod.t,l:[link('Amoor Productions',DIV.prod.u),link('Original Music Videos','amoor-productions/original-music-videos/')],c:['Book now','Get a quote']}}},
-{id:'lk',kw:['decoration','decorations','decor','decorate','event styling','styling','stage','backdrop'],f:function(){return {t:DIV.lk.t,l:[link('Amoor.lk',DIV.lk.u),link('Wedding Decorations','amoor-lk/wedding-decorations/'),link('Birthday Decorations','amoor-lk/birthday-decorations/')],c:['Book now','Get a quote']}}},
+{id:'lk',kw:['decoration','decorations','decor','decorate','event styling','styling','stage','backdrop'],f:function(){return {t:DIV.lk.t,l:[link('Amoor.lk',DIV.lk.u),link('Wedding Decorations','amoor-lk/wedding-decorations/'),link('Birthday Decorations','amoor-lk/birthday-decorations/'),link('Surprise','amoor-lk/surprise/'),link('Mickey Mouse Cartoon','amoor-lk/mickey-mouse-cartoon/'),link('Projector and Screen Rentals','amoor-lk/projector-and-screen-rentals/')],c:['Book now','Get a quote']}}},
 {id:'party',kw:['party products','party product','party supplies','candles','candle','balloons','balloon','toppers','topper','headbands','headband','birthday products','accessories'],f:function(){return {t:'Our party products include birthday candles (spark, smoke and fire-spark too), happy birthday balloons and headbands, cake toppers, tags, backdrops, party supplies and customised birthday accessories.',l:[link('Browse party products','amoor-lk/party-products/')],c:['Book now','Get a quote']}}},
 {id:'book',kw:['book','booking','reserve','reservation','hire','availability','available','schedule','appointment','order','enquiry','inquiry','enquire','inquire','book now'],f:function(){return startBooking()}},
 {id:'price',kw:['price','prices','pricing','cost','costs','how much','quote','quotation','rate','rates','package','packages','budget','charge','fee','fees','expensive','cheap','affordable','get a quote'],f:function(){return {t:'Pricing depends on the service, date, venue and how much coverage or styling you need, so we quote each project individually. Share your date and a few details and we reply with availability and a quote.',c:['Book now','Contact details'],l:[link('Booking page','book-now/')]}}},
@@ -396,6 +401,11 @@ function flow(raw){
 /* ---------- brain ---------- */
 /* ---------- Expanded offline knowledge base ---------- */
 var ALIASES={
+ "Pre Shoots":["pre shoot", "pre shoots", "pre shoot photography", "pre wedding shoot", "pre wedding photography", "couple photoshoot", "engagement shoot"],
+ "Surprise":["surprise", "surprise party", "birthday surprise", "anniversary surprise", "surprise celebration", "surprise setup"],
+ "Mickey Mouse Cartoon":["mickey mouse cartoon", "mickey mouse", "mickey", "cartoon character", "mascot", "character entertainment"],
+ "Projector and Screen Rentals":["projector and screen rentals", "projector rental", "projector hire", "screen rental", "projector screen", "projector", "projection screen", "screen hire"],
+
  'Photo Frames':['picture frame','picture frames','photo frame','framing','framed prints','wall frame'],
  'Video Invitations':['video invitation','digital invitation','e invitation','animated invitation','invitation video','save the date video'],
  'Wedding Cakes':['wedding cake','bridal cake','tiered cake'],
@@ -439,6 +449,11 @@ var ALIASES={
  'Wedding Photography':['wedding photography','wedding photographer','wedding photos','wedding photo shoot','wedding photoshoot','bridal photography']
 };
 var DETAILS={
+ "Pre Shoots":"Share your preferred date, location, session duration, outfits and photography style.",
+ "Surprise":"Share the occasion, date, venue, theme, budget and any special timing or privacy requirements.",
+ "Mickey Mouse Cartoon":"Share the date, venue, age group, party theme and requested character appearance or decoration options.",
+ "Projector and Screen Rentals":"Share the event date, venue, audience size, rental duration, screen requirements and device connection needs.",
+
  'Photo Frames':'Share the photo, print dimensions, preferred frame colour and quantity. Ask the team to confirm materials, sizes and delivery options.',
  'Video Invitations':'Share the event names, date, time, venue, preferred style and any photos or music references. Ask about format, revisions and delivery date.',
  'Wedding Cakes':'Share your wedding date, venue, guest count or servings, preferred tiers, flavours, colours and reference design. Confirm dietary requirements with the team.',
@@ -526,10 +541,10 @@ var FAQ=[
  ['details',['what is included','whats included','what do i get','what comes with','includes','included','inclusions','requirements','what do you need','what information','what details','more details','tell me more','more info'],'Share the service you are interested in. I can explain what information to prepare and where to get a detailed quotation.']
 ];
 var EVENTS=[
- ['wedding',['wedding','marriage','bridal','engagement','homecoming','reception'],['Wedding Photography','Cinematic Wedding Films','Wedding Decorations','Wedding Cakes','Card Invitations','Video Invitations']],
- ['birthday',['birthday','bday','birthday party','kids party','first birthday','surprise party'],['Birthday Event Photography','Birthday Decorations','Birthday Cakes','Birthday Party Products','Video Invitations']],
+ ['wedding',['wedding','marriage','bridal','engagement','homecoming','reception'],['Wedding Photography','Pre Shoots','Cinematic Wedding Films','Wedding Decorations','Wedding Cakes','Card Invitations','Video Invitations']],
+ ['birthday',['birthday','bday','birthday party','kids party','first birthday','surprise party'],['Birthday Event Photography','Surprise','Mickey Mouse Cartoon','Birthday Decorations','Birthday Cakes','Birthday Party Products','Video Invitations']],
  ['puberty ceremony',['puberty','coming of age','big girl party','puberty ceremony'],['Puberty Ceremony Photography','Puberty Ceremony Decorations','Traditional Videography','Card Invitations']],
- ['business or commercial project',['business','corporate','brand','product launch','commercial','advertising','business event'],['Commercial Photography','Commercial Videography','Event Stage Decorations','Video Editing']],
+ ['business or commercial project',['business','corporate','brand','product launch','commercial','advertising','business event'],['Commercial Photography','Commercial Videography','Event Stage Decorations','Projector and Screen Rentals','Video Editing']],
  ['music or film project',['music','song','film','artist','singer','band'],['Music Videos','Film & Music Video Production','Cinematography','Direction','Post-Production']],
  ['party or celebration',['party','celebration','anniversary','baby shower','gender reveal','graduation'],['Custom Theme Decorations','Balloon Decorations','Birthday Party Products','Traditional Videography']]
 ];
