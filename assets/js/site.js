@@ -5,7 +5,7 @@ n.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(
 document.querySelectorAll('.tg').forEach(function(t){t.addEventListener('click',function(){t.parentNode.classList.toggle('open')})});
 var k=document.querySelector('main').dataset.nav;
 if(k)document.querySelectorAll('.menu [data-k],.menu>li.has-dd').forEach(function(x){var key=x.dataset.k;if(key===k){(x.classList.contains('has-dd')?x.firstElementChild:x).classList.add('on')}});
-document.querySelectorAll('.filt').forEach(function(f){f.addEventListener('click',function(e){var c=e.target.dataset.f;if(!c)return;f.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===e.target)});document.querySelectorAll('.gal figure').forEach(function(g){g.classList.toggle('hide',c!=='All'&&g.dataset.c!==c)})})});
+document.querySelectorAll('.filt:not([data-custom-gallery])').forEach(function(f){f.addEventListener('click',function(e){var c=e.target.dataset.f;if(!c)return;f.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===e.target)});document.querySelectorAll('.gal figure').forEach(function(g){g.classList.toggle('hide',c!=='All'&&g.dataset.c!==c)})})});
 document.querySelectorAll('.enq').forEach(function(f){
 function msg(){var d=new FormData(f);return 'Hello Amoor, I would like to book: '+d.get('service')+'\nName: '+d.get('name')+'\nPhone: '+d.get('phone')+'\nEmail: '+d.get('email')+'\nDate: '+d.get('date')+'\n'+d.get('msg')}
 f.addEventListener('submit',function(e){e.preventDefault();location.href='mailto:'+f.dataset.mail+'?subject='+encodeURIComponent('Enquiry: '+f.service.value)+'&body='+encodeURIComponent(msg())});
